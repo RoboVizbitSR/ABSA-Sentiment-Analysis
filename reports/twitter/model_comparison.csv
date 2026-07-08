@@ -1,0 +1,4 @@
+model,accuracy,macro_F1
+MultinomialNB,0.667,0.413
+LogisticRegression,0.767,0.714
+LinearSVC,0.778,0.705

@@ -1,0 +1,11 @@
+SBERT + Sparse Attention (fine-tuned) - Twitter US Airline test set
+
+              precision    recall  f1-score   support
+
+    negative       0.90      0.89      0.89      2294
+     neutral       0.69      0.68      0.68       775
+    positive       0.75      0.80      0.78       591
+
+    accuracy                           0.83      3660
+   macro avg       0.78      0.79      0.78      3660
+weighted avg       0.83      0.83      0.83      3660

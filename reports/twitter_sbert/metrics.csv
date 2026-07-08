@@ -1,0 +1,2 @@
+model,accuracy,macro_F1
+SBERT+SparseAttention,0.83,0.784

@@ -1,0 +1,11 @@
+TF-IDF + Logistic Regression - Twitter US Airline test set
+
+              precision    recall  f1-score   support
+
+    negative       0.88      0.82      0.85      2294
+     neutral       0.56      0.65      0.60       775
+    positive       0.66      0.71      0.69       591
+
+    accuracy                           0.77      3660
+   macro avg       0.70      0.73      0.71      3660
+weighted avg       0.78      0.77      0.77      3660
