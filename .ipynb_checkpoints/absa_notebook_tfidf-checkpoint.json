@@ -801,7 +801,73 @@
    "id": "092216de-d0e8-469e-a55a-eaa7d51da452",
    "metadata": {},
    "outputs": [],
-   "source": []
+   "source": [
+    "pred = predict(model, sample(tok_te, asp_te, y_te))\n",
+    "print(classification_report(y_te, pred, target_names=POLARITIES, zero_division=0))\n",
+    "\n",
+    "cm = confusion_matrix(y_te, pred, labels=[0, 1, 2])\n",
+    "plt.imshow(cm, cmap='Blues')\n",
+    "plt.xticks([0, 1, 2], POLARITIES); plt.yticks([0, 1, 2], POLARITIES)\n",
+    "plt.xlabel('predicted'); plt.ylabel('true'); plt.title('Confusion matrix')\n",
+    "for i in range(3):\n",
+    "    for j in range(3):\n",
+    "        plt.text(j, i, cm[i, j], ha='center', va='center')\n",
+    "plt.tight_layout(); plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8e558a40-2d5f-400d-b304-5b8a52c5022b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sentence = 'The food was delicious but the service was painfully slow.'\n",
+    "for term in ['food', 'service']:\n",
+    "    r = analyze_one(model, enc, sentence, term)\n",
+    "    print('aspect', term, '->', r['polarity'], round(r['confidence'], 2))\n",
+    "\n",
+    "r = analyze_one(model, enc, sentence, 'service')\n",
+    "n = min(len(r['tokens']), len(r['attention']))\n",
+    "w = r['attention'][:n]\n",
+    "plt.figure(figsize=(10, 3))\n",
+    "plt.bar(range(n), w, color=['#d62728' if x > 0 else '#cccccc' for x in w])\n",
+    "plt.xticks(range(n), r['tokens'][:n], rotation=60, ha='right', fontsize=8)\n",
+    "plt.ylabel('attention weight')\n",
+    "plt.title('Sparse attention for aspect service (grey = exactly zero)')\n",
+    "plt.tight_layout(); plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "1b5e6408-b09f-47ff-9111-9161714415e7",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os\n",
+    "\n",
+    "os.makedirs('models', exist_ok=True)\n",
+    "arch = {'n_classes': 3, 'proj': 128, 'hidden': 128}\n",
+    "ckpt = {\n",
+    "    'state_dict': model.state_dict(),\n",
+    "    'dim': enc.dim,\n",
+    "    'sbert_model': SBERT_MODEL,\n",
+    "    'polarities': POLARITIES,\n",
+    "    'arch': arch,\n",
+    "}\n",
+    "path = os.path.join('models', 'absa_model_sbert.pt')\n",
+    "torch.save(ckpt, path)\n",
+    "print('saved ->', path, '(', round(os.path.getsize(path) / 1024, 1), 'KB )')\n",
+    "\n",
+    "# reload: rebuild the architecture from config, load the weights (SBERT encoder reused)\n",
+    "ckpt = torch.load(path, map_location='cpu')\n",
+    "reloaded = SparseAttentionABSA(ckpt['dim'], **ckpt['arch'])\n",
+    "reloaded.load_state_dict(ckpt['state_dict'])\n",
+    "reloaded.eval()\n",
+    "r = analyze_one(reloaded, enc, 'The food was delicious but the service was painfully slow.', 'service')\n",
+    "print('reloaded model predicts service ->', r['polarity'], round(r['confidence'], 2))"
+   ]
   }
  ],
  "metadata": {
